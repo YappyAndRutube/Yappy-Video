@@ -1,64 +1,696 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YAPPY VIDEO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.umd.min.js"></script>
 <style>
-:root{--bg:#f5f6fa;--panel:#fff;--text:#171923;--muted:#697080;--line:#e4e7ef;--accent:#6c5ce7;--chip:#ecebff}
-[data-theme=dark]{--bg:#101116;--panel:#191b24;--text:#f4f5fa;--muted:#a4a8b5;--line:#2b2e3a;--accent:#9a8cff;--chip:#292541}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border:0}
-header{height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-.brand{font-size:22px;font-weight:900;white-space:nowrap}.brand b{color:var(--accent)}.search{display:flex;flex:1;max-width:650px}.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 14px;border-radius:22px 0 0 22px}.search button,.primary{background:var(--accent);color:#fff;padding:10px 16px;border-radius:0 22px 22px 0}
-.actions{margin-left:auto;display:flex;gap:8px}.soft{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:9px 13px;border-radius:22px}
-.layout{display:grid;grid-template-columns:190px 1fr;max-width:1500px;margin:auto}.side{padding:18px 12px;border-right:1px solid var(--line);min-height:calc(100vh - 66px)}.nav{display:block;width:100%;text-align:left;background:transparent;color:var(--text);padding:11px;border-radius:11px;margin-bottom:4px}.nav:hover,.nav.active{background:var(--chip)}
-main{padding:22px;min-width:0}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.chip{padding:8px 13px;border-radius:20px;background:var(--chip);color:var(--text)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.card{min-width:0;cursor:pointer}.thumb{aspect-ratio:16/9;background:#25283a;border-radius:13px;overflow:hidden;display:grid;place-items:center;color:white}.thumb video{width:100%;height:100%;object-fit:cover}.meta{display:flex;gap:10px;padding-top:10px}.avatar{width:38px;height:38px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:800;flex:none}.title{font-weight:700;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}.empty{grid-column:1/-1;text-align:center;padding:36px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:8;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.dialog{background:var(--panel);color:var(--text);padding:22px;border-radius:18px;width:min(600px,100%);max-height:90vh;overflow:auto}.dialog input,.dialog textarea{width:100%;margin:6px 0 13px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}.dialog textarea{min-height:80px}.dialog .primary{border-radius:22px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.status{font-size:13px;color:var(--muted);margin-top:10px;white-space:pre-wrap}.watch{width:min(900px,100%)}.watch video{width:100%;max-height:55vh;background:#000;border-radius:12px}.watch input{width:100%}.watch .soft{margin:4px 5px 4px 0}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){header{padding:0 10px}.brand{font-size:18px}.search{display:none}.layout{display:block}.side{display:flex;min-height:0;overflow:auto;padding:7px;border:0;border-bottom:1px solid var(--line)}.nav{white-space:nowrap;width:auto;margin:0 3px;padding:8px}.grid{grid-template-columns:1fr}main{padding:14px}.actions .soft:first-child{display:none}}
+:root{--bg:#101116;--panel:#191b24;--text:#f4f5fa;--muted:#a4a8b5;--line:#2b2e3a;--accent:#8875ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:20px;padding:10px 15px}
+.primary{background:var(--accent);color:white}
+.soft{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--panel);position:sticky;top:0;z-index:3}
+.brand{font-size:22px;font-weight:900}
+.brand b{color:var(--accent)}
+.search{display:flex;flex:1}
+.search input{flex:1;min-width:0}
+input,textarea,select{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.layout{display:grid;grid-template-columns:190px 1fr}
+.side{padding:14px;border-right:1px solid var(--line);min-height:90vh}
+.nav{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;color:var(--text)}
+.nav:hover{background:var(--panel)}
+main{padding:20px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{cursor:pointer;min-width:0}
+.thumb{aspect-ratio:16/9;background:#25283a;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.meta{padding:9px}
+.muted{color:var(--muted);font-size:13px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel)}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.dialog{background:var(--panel);padding:22px;border-radius:18px;width:min(650px,100%);max-height:92vh;overflow:auto}
+.dialog input,.dialog textarea,.dialog select{display:block;width:100%;margin:8px 0 14px}
+.dialog textarea{min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.status{white-space:pre-wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.watch{width:min(950px,100%)}
+.watch video{width:100%;max-height:55vh;background:#000}
+.profile{text-align:center;padding:15px}
+.profile img{width:110px;height:110px;border-radius:50%;object-fit:cover}
+.stage{background:#050505;min-height:230px;border-radius:12px;padding:8px}
+.stage video{width:100%;max-height:55vh}
+.stage audio{display:none}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.layout{display:block}.side{display:flex;overflow:auto;min-height:0}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr}.search{display:none}}
 </style>
 </head>
 <body>
+
 <header>
  <div class="brand">YAPPY <b>VIDEO</b></div>
- <form class="search" id="searchForm"><input id="search" placeholder="Поиск видео"><button>Найти</button></form>
- <div class="actions"><button class="soft" id="theme">☀️ / 🌙</button><button class="soft" id="account">Войти</button><button class="primary" id="upload" style="border-radius:22px">＋ Видео</button></div>
+ <form class="search" id="searchForm">
+  <input id="search" placeholder="Поиск видео">
+  <button class="primary">Найти</button>
+ </form>
+ <button class="soft" id="account">Войти</button>
+ <button class="primary" id="upload">＋ Видео</button>
 </header>
+
 <div class="layout">
- <aside class="side"><button class="nav active" data-cat="Все">⌂ Главная</button><button class="nav" data-cat="Музыка">♫ Музыка</button><button class="nav" data-cat="Игры">🎮 Игры</button><button class="nav" data-cat="Развлечения">▶ Развлечения</button><button class="nav" data-cat="Обучение">📚 Обучение</button></aside>
- <main><div class="bar"><button class="chip" data-cat="Все">Все</button><button class="chip" data-cat="Музыка">Музыка</button><button class="chip" data-cat="Игры">Игры</button><button class="chip" data-cat="Развлечения">Развлечения</button><button class="chip" data-cat="Обучение">Обучение</button></div><section class="grid" id="grid"><div class="empty">Загружаем видео…</div></section></main>
+ <aside class="side">
+  <button class="nav" data-cat="Все">⌂ Главная</button>
+  <button class="nav" data-cat="Музыка">♫ Музыка</button>
+  <button class="nav" data-cat="Игры">🎮 Игры</button>
+  <button class="nav" data-cat="Развлечения">▶ Развлечения</button>
+  <button class="nav" data-cat="Обучение">📚 Обучение</button>
+  <button class="nav" id="liveNav">🔴 Прямые эфиры</button>
+ </aside>
+ <main>
+  <h2>Рекомендации</h2>
+  <div id="grid" class="grid">
+   <p>Загрузка видео…</p>
+  </div>
+ </main>
 </div>
 
-<div class="modal" id="profileModal"><div class="dialog">
- <h2>Мой профиль</h2>
- <p class="muted">Аккаунт YAPPY VIDEO</p>
- <label>Email</label><p id="profileEmail">—</p>
- <label>Канал</label><p id="profileChannel">Загрузка…</p>
- <label>Ссылка / имя канала</label><p id="profileHandle">—</p>
- <div class="row"><button class="soft" id="profileClose">Закрыть</button><button class="primary" id="profileLogout">Выйти из аккаунта</button></div>
- <div class="status" id="profileStatus"></div>
-</div></div>
+<!-- Авторизация -->
+<div class="modal" id="authModal">
+ <div class="dialog">
+  <h2 id="authTitle">Вход</h2>
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Пароль">
+  <input id="channelName" placeholder="Имя канала (для регистрации)" hidden>
+  <div class="row">
+   <button class="primary" id="authSubmit">Войти</button>
+   <button class="soft" id="switchAuth">Регистрация</button>
+   <button class="soft" onclick="closeModal('authModal')">Закрыть</button>
+  </div>
+  <div class="status" id="authStatus"></div>
+ </div>
+</div>
 
-<div class="modal" id="authModal"><div class="dialog">
- <h2 id="authTitle">Вход в YAPPY VIDEO</h2><p class="muted">Используй email и пароль. При регистрации может потребоваться подтверждение почты.</p>
- <label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
- <label>Пароль</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Минимум 8 символов">
- <label id="nameLabel" hidden>Имя канала</label><input id="channelName" hidden placeholder="Например, YAPPY">
- <div class="row"><button class="primary" id="authSubmit">Войти</button><button class="soft" id="switchAuth">Создать аккаунт</button><button class="soft" id="authClose">Закрыть</button></div><div class="status" id="authStatus"></div>
-</div></div>
+<!-- Мой профиль -->
+<div class="modal" id="profileModal">
+ <div class="dialog">
+  <h2>Мой профиль</h2>
+  <div class="profile">
+   <img id="myAvatar" alt="Аватар">
+   <h3 id="myName">Мой канал</h3>
+   <p id="myHandle" class="muted"></p>
+  </div>
+  <button class="primary" id="editProfile">Редактировать профиль</button>
+  <button class="soft" id="logout">Выйти</button>
+  <button class="soft" onclick="closeModal('profileModal')">Закрыть</button>
+  <div class="status" id="profileStatus"></div>
+ </div>
+</div>
 
-<div class="modal" id="uploadModal"><div class="dialog">
- <h2>Опубликовать видео</h2><label>Название</label><input id="videoTitle" maxlength="160" placeholder="Название ролика">
- <label>Описание</label><textarea id="videoDesc" placeholder="О чём это видео?"></textarea>
- <label>Категория</label><select id="category" style="width:100%;padding:10px;border-radius:9px;margin:6px 0 14px;background:var(--bg);color:var(--text);border:1px solid var(--line)"><option>Развлечения</option><option>Игры</option><option>Музыка</option><option>Обучение</option><option>Другое</option></select>
- <label>Видео (MP4, WebM или MOV; до 100 МБ)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
- <div class="row"><button class="primary" id="publish">Загрузить и опубликовать</button><button class="soft" id="uploadClose">Отмена</button></div><div class="status" id="uploadStatus"></div>
-</div></div>
+<!-- Редактирование -->
+<div class="modal" id="editModal">
+ <div class="dialog">
+  <h2>Редактирование профиля</h2>
+  <label>Аватарка</label>
+  <input type="file" id="avatarFile" accept="image/*">
+  <label>Имя канала</label>
+  <input id="editName" maxlength="50">
+  <label>Описание</label>
+  <textarea id="editDescription" maxlength="500"></textarea>
+  <button class="primary" id="saveProfile">Сохранить</button>
+  <button class="soft" onclick="closeModal('editModal')">Отмена</button>
+  <div class="status" id="editStatus"></div>
+ </div>
+</div>
 
-<div class="modal" id="watchModal"><div class="dialog watch">
- <button class="soft" id="watchClose">← Назад</button><h2 id="watchTitle"></h2><video id="player" controls playsinline preload="metadata"></video>
- <p class="muted" id="watchOwner"></p><p id="watchDescription"></p>
- <div class="row"><button class="soft" id="likeBtn">♡ Нравится</button><button class="soft" id="subscribeBtn">Подписаться</button></div>
- <h3>Комментарии</h3><div id="comments"></div><input id="commentInput" placeholder="Написать комментарий…"><button class="primary" id="commentSend">Отправить</button><div class="status" id="watchStatus"></div>
+<!-- Публичный профиль -->
+<div class="modal" id="publicModal">
+ <div class="dialog">
+  <button class="soft" onclick="closeModal('publicModal')">← Назад</button>
+  <div class="profile">
+   <img id="publicAvatar" alt="Аватар">
+   <h2 id="publicName"></h2>
+   <p id="publicHandle" class="muted"></p>
+   <p id="publicDescription"></p>
+   <button class="primary" id="followButton">Подписаться</button>
+  </div>
+  <h3>Видео канала</h3>
+  <div id="publicVideos"></div>
+  <div class="status" id="publicStatus"></div>
+ </div>
+</div>
+
+<!-- Загрузка видео -->
+<div class="modal" id="uploadModal">
+ <div class="dialog">
+  <h2>Опубликовать видео</h2>
+  <input id="videoTitle" placeholder="Название видео">
+  <textarea id="videoDescription" placeholder="Описание"></textarea>
+  <select id="videoCategory">
+   <option>Развлечения</option>
+   <option>Игры</option>
+   <option>Музыка</option>
+   <option>Обучение</option>
+   <option>Другое</option>
+  </select>
+  <input type="file" id="videoFile" accept="video/*">
+  <button class="primary" id="publish">Опубликовать</button>
+  <button class="soft" onclick="closeModal('uploadModal')">Отмена</button>
+  <div class="status" id="uploadStatus"></div>
+ </div>
+</div>
+
+<!-- Просмотр видео -->
+<div class="modal" id="watchModal">
+ <div class="dialog watch">
+  <button class="soft" onclick="closeWatch()">← Назад</button>
+  <h2 id="watchTitle"></h2>
+  <video id="player" controls playsinline></video>
+  <p id="watchOwner" class="muted"></p>
+  <p id="watchDescription"></p>
+  <div class="row">
+   <button class="soft" id="likeButton">♡ Нравится</button>
+   <button class="soft" id="subscribeButton">Подписаться</button>
+   <button class="soft" id="deleteVideo">Удалить видео</button>
+  </div>
+  <h3>Комментарии</h3>
+  <div id="comments"></div>
+  <input id="commentInput" placeholder="Написать комментарий">
+  <button class="primary" id="sendComment">Отправить</button>
+  <div class="status" id="watchStatus"></div>
+ </div>
+</div>
+
+<!-- Прямые эфиры -->
+<div class="modal" id="liveModal">
+ <div class="dialog">
+  <h2>🔴 YAPPY LIVE</h2>
+  <div id="liveStage" class="stage">Трансляция появится здесь</div>
+  <div class="row">
+   <button class="primary" id="startLive">Начать эфир</button>
+   <button class="soft" id="shareScreen">Показать экран</button>
+   <button class="soft" id="stopScreen">Остановить показ</button>
+   <button class="soft" id="endLive">Завершить эфир</button>
+  </div>
+  <h3>Активные эфиры</h3>
+  <div id="liveList"></div>
+  <div class="status" id="liveStatus"></div>
+  <button class="soft" onclick="closeModal('liveModal')">Закрыть</button>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://islmdzhhtpzcqnzjkwoq.supabase.co';
+const SUPABASE_KEY='sb_publishable_ZPuouY8MDmJ9xLmOcJal9w_P9MG4El5';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let myChannel=null;
+let currentVideo=null;
+let videos=[];
+let authMode='login';
+let room=null;
+let streamId=null;
+let category='Все';
+
+function closeModal(id){$(id).classList.remove('open')}
+function openModal(id){$(id).classList.add('open')}
+function status(id,text){$(id).textContent=text||''}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function refreshUser(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ currentUser=data.session?.user||null;
+ $('account').textContent=currentUser?'Аккаунт':'Войти';
+ if(currentUser)await loadMyChannel();
+ return currentUser;
+}
+
+async function loadMyChannel(){
+ if(!currentUser)return null;
+ const {data,error}=await db.from('channels')
+  .select('*').eq('owner_id',currentUser.id).maybeSingle();
+ if(error)throw error;
+ myChannel=data;
+ return data;
+}
+
+async function ensureChannel(){
+ if(myChannel)return myChannel;
+ if(!currentUser)throw Error('Сначала войди.');
+ const handle='user_'+currentUser.id.replaceAll('-','').slice(0,16);
+ const {data,error}=await db.from('channels').insert({
+  owner_id:currentUser.id,
+  name:currentUser.email?.split('@')[0]||'YAPPY',
+  handle,
+  description:''
+ }).select().single();
+ if(error)throw error;
+ myChannel=data;
+ return data;
+}
+
+async function imageUrl(path){
+ if(!path)return '';
+ const {data,error}=await db.storage.from('video-files').createSignedUrl(path,3600);
+ return error?'':data.signedUrl;
+}
+
+$('account').onclick=async()=>{
+ if(!currentUser){openModal('authModal');return}
+ await showMyProfile();
+};
+
+async function showMyProfile(){
+ try{
+  await loadMyChannel();
+  if(!myChannel)await ensureChannel();
+  $('myName').textContent=myChannel.name;
+  $('myHandle').textContent=myChannel.handle?'@'+myChannel.handle:'';
+  $('myAvatar').src=await imageUrl(myChannel.avatar_path);
+  openModal('profileModal');
+ }catch(e){status('profileStatus',e.message)}
+}
+
+$('editProfile').onclick=async()=>{
+ if(!myChannel)await loadMyChannel();
+ $('editName').value=myChannel?.name||'';
+ $('editDescription').value=myChannel?.description||'';
+ openModal('editModal');
+};
+
+$('saveProfile').onclick=async()=>{
+ try{
+  const name=$('editName').value.trim();
+  if(!name)throw Error('Укажи имя канала.');
+  let avatar_path=myChannel.avatar_path||null;
+  const file=$('avatarFile').files[0];
+
+  if(file){
+   if(!file.type.startsWith('image/'))throw Error('Нужно выбрать изображение.');
+   if(file.size>5*1024*1024)throw Error('Аватарка должна быть до 5 МБ.');
+   const ext=file.name.split('.').pop().replace(/[^a-z0-9]/gi,'')||'jpg';
+   avatar_path=currentUser.id+'/avatar-'+Date.now()+'.'+ext;
+   const {error}=await db.storage.from('video-files').upload(avatar_path,file,{
+    contentType:file.type,upsert:false
+   });
+   if(error)throw error;
+  }
+
+  const {data,error}=await db.from('channels').update({
+   name,
+   description:$('editDescription').value.trim(),
+   avatar_path
+  }).eq('id',myChannel.id).select().single();
+
+  if(error)throw error;
+  myChannel=data;
+  status('editStatus','Профиль сохранён!');
+  await showMyProfile();
+  setTimeout(()=>closeModal('editModal'),600);
+ }catch(e){status('editStatus',e.message)}
+};
+
+$('logout').onclick=async()=>{
+ const {error}=await db.auth.signOut();
+ if(error){status('profileStatus',error.message);return}
+ currentUser=null;myChannel=null;
+ closeModal('profileModal');
+ $('account').textContent='Войти';
+};
+
+$('switchAuth').onclick=()=>{
+ authMode=authMode==='login'?'signup':'login';
+ $('authTitle').textContent=authMode==='login'?'Вход':'Регистрация';
+ $('authSubmit').textContent=authMode==='login'?'Войти':'Создать аккаунт';
+ $('channelName').hidden=authMode!=='signup';
+};
+
+$('authSubmit').onclick=async()=>{
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ if(!email||password.length<8){status('authStatus','Проверь email и пароль.');return}
+ try{
+  status('authStatus','Подключаемся…');
+  if(authMode==='signup'){
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error)throw error;
+   if(!data.session){status('authStatus','Проверь почту и подтверди регистрацию.');return}
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+  await refreshUser();
+  await ensureChannel();
+  closeModal('authModal');
+  await loadVideos();
+ }catch(e){status('authStatus',e.message)}
+};
+
+db.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ $('account').textContent=currentUser?'Аккаунт':'Войти';
+});
+
+async function loadVideos(){
+ const {data,error}=await db.from('videos')
+  .select('id,title,description,category,storage_path,created_at,channel_id,channels(id,name,handle)')
+  .eq('visibility','public').eq('status','ready')
+  .order('created_at',{ascending:false}).limit(80);
+ if(error){$('grid').textContent=error.message;return}
+ videos=data||[];
+ renderVideos();
+}
+
+function renderVideos(){
+ const q=$('search').value.toLowerCase();
+ const found=videos.filter(v=>
+  (category==='Все'||v.category===category)&&
+  (v.title+' '+(v.channels?.name||'')).toLowerCase().includes(q)
+ );
+ $('grid').replaceChildren();
+ if(!found.length){$('grid').textContent='Пока нет видео.';return}
+ found.forEach(v=>{
+  const card=document.createElement('article');
+  card.className='card';
+  card.innerHTML=`
+   <div class="thumb">▶</div>
+   <div class="meta">
+    <b>${esc(v.title)}</b>
+    <div class="muted">${esc(v.channels?.name||'Канал')}</div>
+    <button class="soft profileLink">Профиль автора</button>
+   </div>`;
+  card.onclick=()=>openVideo(v);
+  card.querySelector('.profileLink').onclick=e=>{
+   e.stopPropagation();
+   openPublicProfile(v.channel_id);
+  };
+  $('grid').appendChild(card);
+ });
+}
+
+$('searchForm').onsubmit=e=>{e.preventDefault();renderVideos()};
+$('search').oninput=renderVideos;
+document.querySelectorAll('[data-cat]').forEach(b=>{
+ b.onclick=()=>{category=b.dataset.cat;renderVideos()};
+});
+
+async function openPublicProfile(id){
+ try{
+  const {data:ch,error}=await db.from('channels').select('*').eq('id',id).single();
+  if(error)throw error;
+  $('publicName').textContent=ch.name||'Канал';
+  $('publicHandle').textContent=ch.handle?'@'+ch.handle:'';
+  $('publicDescription').textContent=ch.description||'';
+  $('publicAvatar').src=await imageUrl(ch.avatar_path);
+
+  const {data,error:videoError}=await db.from('videos')
+   .select('*').eq('channel_id',id).eq('visibility','public').eq('status','ready')
+   .order('created_at',{ascending:false});
+  if(videoError)throw videoError;
+
+  $('publicVideos').replaceChildren();
+  (data||[]).forEach(v=>{
+   const b=document.createElement('button');
+   b.className='soft';
+   b.textContent=v.title;
+   b.onclick=()=>{closeModal('publicModal');openVideo(v)};
+   $('publicVideos').appendChild(b);
+  });
+
+  $('followButton').onclick=()=>toggleFollow(id);
+  $('followButton').textContent='Подписаться';
+
+  if(currentUser){
+   const {data:sub}=await db.from('subscriptions').select('channel_id')
+    .eq('channel_id',id).eq('subscriber_id',currentUser.id).maybeSingle();
+   $('followButton').textContent=sub?'Вы подписаны':'Подписаться';
+  }
+  openModal('publicModal');
+ }catch(e){status('publicStatus',e.message);openModal('publicModal')}
+}
+
+async function toggleFollow(id){
+ try{
+  if(!currentUser){openModal('authModal');return}
+  if(myChannel?.id===id)throw Error('Нельзя подписаться на свой канал.');
+  const {data,error}=await db.from('subscriptions').select('channel_id')
+   .eq('channel_id',id).eq('subscriber_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  const result=data
+   ?await db.from('subscriptions').delete().eq('channel_id',id).eq('subscriber_id',currentUser.id)
+   :await db.from('subscriptions').insert({channel_id:id,subscriber_id:currentUser.id});
+  if(result.error)throw result.error;
+  $('followButton').textContent=data?'Подписаться':'Вы подписаны';
+ }catch(e){status('publicStatus',e.message)}
+}
+
+$('upload').onclick=()=>{
+ if(!currentUser){openModal('authModal');return}
+ openModal('uploadModal');
+};
+
+$('publish').onclick=async()=>{
+ try{
+  const file=$('videoFile').files[0];
+  const title=$('videoTitle').value.trim();
+  if(!file||!title)throw Error('Укажи название и выбери видео.');
+  if(file.size>100*1024*1024)throw Error('Максимальный размер файла — 100 МБ.');
+  await refreshUser();
+  const channel=await ensureChannel();
+  const ext=file.name.split('.').pop().replace(/[^a-z0-9]/gi,'')||'mp4';
+  const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+  status('uploadStatus','Загружаем видео…');
+  const {error:uploadError}=await db.storage.from('video-files').upload(path,file,{
+   contentType:file.type,upsert:false
+  });
+  if(uploadError)throw uploadError;
+  const {error}=await db.from('videos').insert({
+   channel_id:channel.id,
+   title,
+   description:$('videoDescription').value.trim(),
+   category:$('videoCategory').value,
+   storage_path:path,
+   mime_type:file.type,
+   file_size_bytes:file.size,
+   visibility:'public',
+   status:'ready'
+  });
+  if(error){
+   await db.storage.from('video-files').remove([path]);
+   throw error;
+  }
+  status('uploadStatus','Видео опубликовано!');
+  await loadVideos();
+ }catch(e){status('uploadStatus',e.message)}
+};
+
+async function openVideo(v){
+ currentVideo=v;
+ $('watchTitle').textContent=v.title;
+ $('watchDescription').textContent=v.description||'';
+ $('watchOwner').textContent=v.channels?.name||'YAPPY VIDEO';
+ $('player').pause();
+ try{
+  const {data,error}=await db.storage.from('video-files').createSignedUrl(v.storage_path,3600);
+  if(error)throw error;
+  $('player').src=data.signedUrl;
+  $('player').load();
+  await loadComments();
+  openModal('watchModal');
+ }catch(e){status('watchStatus',e.message)}
+}
+
+function closeWatch(){
+ $('player').pause();
+ closeModal('watchModal');
+}
+
+async function loadComments(){
+ const {data,error}=await db.from('comments').select('*')
+  .eq('video_id',currentVideo.id).order('created_at',{ascending:true}).limit(50);
+ $('comments').replaceChildren();
+ if(error){$('comments').textContent=error.message;return}
+ (data||[]).forEach(c=>{
+  const p=document.createElement('p');
+  p.textContent=c.body;
+  $('comments').appendChild(p);
+ });
+}
+
+$('sendComment').onclick=async()=>{
+ try{
+  if(!currentUser)throw Error('Войди, чтобы комментировать.');
+  const body=$('commentInput').value.trim();
+  if(!body)return;
+  const {error}=await db.from('comments').insert({
+   video_id:currentVideo.id,
+   author_id:currentUser.id,
+   body
+  });
+  if(error)throw error;
+  $('commentInput').value='';
+  await loadComments();
+ }catch(e){status('watchStatus',e.message)}
+};
+
+$('likeButton').onclick=async()=>{
+ try{
+  if(!currentUser)throw Error('Войди, чтобы поставить отметку.');
+  const {data,error}=await db.from('video_likes').select('*')
+   .eq('video_id',currentVideo.id).eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  const result=data
+   ?await db.from('video_likes').delete().eq('video_id',currentVideo.id).eq('user_id',currentUser.id)
+   :await db.from('video_likes').insert({video_id:currentVideo.id,user_id:currentUser.id});
+  if(result.error)throw result.error;
+  status('watchStatus',data?'Отметка удалена.':'Понравилось!');
+ }catch(e){status('watchStatus',e.message)}
+};
+
+$('subscribeButton').onclick=async()=>{
+ if(!currentUser){openModal('authModal');return}
+ if(currentVideo?.channel_id)await toggleFollow(currentVideo.channel_id);
+};
+
+$('deleteVideo').onclick=async()=>{
+ try{
+  if(!currentUser)throw Error('Сначала войди.');
+  const {data,error}=await db.from('videos').select('id,storage_path,channel_id')
+   .eq('id',currentVideo.id).single();
+  if(error)throw error;
+  if(data.channel_id!==myChannel?.id)throw Error('Можно удалять только свои видео.');
+  if(!confirm('Удалить это видео?'))return;
+  const {error:deleteError}=await db.from('videos').delete().eq('id',data.id);
+  if(deleteError)throw deleteError;
+  await db.storage.from('video-files').remove([data.storage_path]);
+  closeWatch();
+  await loadVideos();
+ }catch(e){status('watchStatus',e.message)}
+};
+
+/* LIVEKIT */
+async function liveApi(action,extra={}){
+ const {data,error}=await db.functions.invoke('livekit-streams',{
+  body:{action,...extra}
+ });
+ if(error)throw error;
+ if(!data||data.error)throw Error(data?.error||'Ошибка сервера эфиров.');
+ return data;
+}
+
+async function connectLive(data){
+ if(!window.LivekitClient)throw Error('LiveKit SDK не загрузился.');
+ const url=data.serverUrl||data.livekitUrl||data.url;
+ if(!data.token||!url)throw Error('Сервер не вернул адрес и токен эфира.');
+ room=new LivekitClient.Room();
+ room.on(LivekitClient.RoomEvent.TrackSubscribed,track=>{
+  const el=track.attach();
+  el.autoplay=true;
+  el.playsInline=true;
+  $('liveStage').appendChild(el);
+ });
+ room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>{
+  track.detach().forEach(el=>el.remove());
+ });
+ await room.connect(url,data.token);
+}
+
+async function refreshLiveList(){
+ try{
+  const data=await liveApi('list');
+  const streams=data.streams||data.data||[];
+  $('liveList').replaceChildren();
+  if(!streams.length){$('liveList').textContent='Активных эфиров нет.';return}
+  streams.forEach(s=>{
+   const id=s.id||s.streamId||s.stream_id;
+   if(!id)return;
+   const b=document.createElement('button');
+   b.className='soft';
+   b.textContent='🔴 '+(s.title||s.name||'Прямой эфир');
+   b.onclick=()=>joinLive(id);
+   $('liveList').appendChild(b);
+  });
+ }catch(e){status('liveStatus',e.message)}
+}
+
+async function joinLive(id){
+ try{
+  if(room){await room.disconnect();room=null}
+  $('liveStage').replaceChildren();
+  status('liveStatus','Подключаемся к эфиру…');
+  const data=await liveApi('join',{streamId:id});
+  await connectLive(data);
+  streamId=id;
+  status('liveStatus','Ты подключился к эфиру.');
+ }catch(e){status('liveStatus',e.message)}
+}
+
+$('liveNav').onclick=()=>{
+ openModal('liveModal');
+ refreshLiveList();
+};
+
+$('startLive').onclick=async()=>{
+ try{
+  if(!currentUser)throw Error('Войди, чтобы начать эфир.');
+  status('liveStatus','Создаём эфир…');
+  const data=await liveApi('start');
+  streamId=data.streamId||data.stream_id||data.id;
+  if(!streamId)throw Error('Сервер не вернул ID эфира.');
+  await connectLive(data);
+  await room.localParticipant.setCameraEnabled(true);
+  await room.localParticipant.setMicrophoneEnabled(true);
+  status('liveStatus','Эфир начался!');
+  refreshLiveList();
+ }catch(e){status('liveStatus',e.message)}
+};
+
+$('shareScreen').onclick=async()=>{
+ try{
+  if(!room)throw Error('Сначала начни эфир.');
+  await room.localParticipant.setScreenShareEnabled(true,{audio:true});
+  status('liveStatus','Экран транслируется.');
+ }catch(e){status('liveStatus','Не удалось показать экран: '+e.message)}
+};
+
+$('stopScreen').onclick=async()=>{
+ try{
+  if(!room)return;
+  await room.localParticipant.setScreenShareEnabled(false);
+  status('liveStatus','Показ экрана остановлен.');
+ }catch(e){status('liveStatus',e.message)}
+};
+
+$('endLive').onclick=async()=>{
+ try{
+  if(room){await room.disconnect();room=null}
+  if(streamId)await liveApi('end',{streamId});
+  streamId=null;
+  $('liveStage').textContent='Эфир завершён.';
+  status('liveStatus','Эфир завершён.');
+  refreshLiveList();
+ }catch(e){status('liveStatus',e.message)}
+};
+
+(async()=>{
+ try{
+  await refreshUser();
+  await loadVideos();
+ }catch(e){
+  $('grid').textContent='Ошибка загрузки: '+e.message;
+ }
+})();
+</script>
+</body>
+</html>
+
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
